@@ -20,7 +20,7 @@ function showResult({ previous, isRecord }) {
   byId('overFruits').textContent = fruits;
   byId('overBonus').textContent = comboBonus;
   byId('overCombo').textContent = bestCombo;
-  resetShareButton();
+  resetShareButton(byId('share'));
   showScreen('over');
 
   ribbons = [];

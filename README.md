@@ -32,6 +32,10 @@ Built with plain HTML, CSS and JavaScript: no build and no dependencies.
 - Records for each mode, kept on your device.
 - Share a result as a picture: through the phone's share menu, copied, or saved as a file.
 
+**About page**
+- A button to share the game, with a banner on the link.
+- A word on each fruit, who made the game and where its code is.
+
 **On your device**
 - Installs from the browser, as an app with its own icon and window.
 - Plays without a connection after the first visit.
@@ -54,9 +58,9 @@ Built with plain HTML, CSS and JavaScript: no build and no dependencies.
 |---|---|---|
 | ![A new record](docs/screenshots/record.png) | ![The records of each mode](docs/screenshots/records.png) | ![The advanced settings](docs/screenshots/advanced.png) |
 
-The picture you share:
-
-<img src="docs/screenshots/share-card.png" alt="A result of the daily challenge as a picture" width="320">
+| About | The picture you share |
+|---|---|
+| <img src="docs/screenshots/about.png" alt="The about page, with the fruits" width="320"> | <img src="docs/screenshots/share-card.png" alt="A result of the daily challenge as a picture" width="320"> |
 
 ## Install
 

@@ -34,6 +34,7 @@ const FILES = [
   'js/screens/share.js',
   'js/screens/result.js',
   'js/screens/records.js',
+  'js/screens/about.js',
   'js/screens/settings.js',
   'js/match/waves.js',
   'js/match/bomb.js',

@@ -56,8 +56,8 @@ def home(W, H, title='Início', slug='home', live=True, **caps):
 
     row = F(st, 'Shortcuts', row=True, x=0, y=728 if big else 771, w=W, align='center', clip=False)
 
-    for ic, l in (('trophy', 'Recordes'), ('sliders', 'Ajustes')):
-        Btn(row, l, 'plain', ic)
+    for ic, l in (('trophy', 'Recordes'), ('sliders', 'Ajustes'), ('about', 'Sobre')):
+        Btn(row, l, 'plain', ic, side=14)
 
     return st
 

@@ -338,6 +338,7 @@ async function withBrowser(replacements, action) {
   }
 }
 
+const shareText = () => byId('share').textContent.trim();
 const shared = [];
 
 const phone = [
@@ -360,8 +361,8 @@ await withBrowser(computer, shareResult);
 
 check(
   'sharing on a computer copies the picture',
-  copied[0] === 'image/png' && textOf('shareText') === 'Imagem copiada',
-  [copied, textOf('shareText')],
+  copied[0] === 'image/png' && shareText() === 'Imagem copiada',
+  [copied, shareText()],
 );
 
 const saved = [];
@@ -379,12 +380,12 @@ HTMLAnchorElement.prototype.click = originalClick;
 
 check(
   'without a clipboard, the picture is saved',
-  saved.length === 1 && textOf('shareText') === 'Imagem salva',
-  [saved, textOf('shareText')],
+  saved.length === 1 && shareText() === 'Imagem salva',
+  [saved, shareText()],
 );
 
-await waitUntil(() => textOf('shareText') === 'Compartilhar', 3000);
-check('the share button goes back to normal', textOf('shareText') === 'Compartilhar');
+await waitUntil(() => shareText() === 'Compartilhar', 3000);
+check('the share button goes back to normal', shareText() === 'Compartilhar');
 
 // ---------- the home's notes ----------
 
@@ -432,6 +433,61 @@ check('records empty', !byId('noRecords').hidden && byId('recordList').hidden);
 click('#recordsPlay');
 check('and plays', game.phase === 'play' && game.mode === 'classic');
 await leaveMatch();
+
+// ---------- the about page ----------
+
+click('#aboutButton');
+
+check(
+  'about shows every piece of the game',
+  game.phase === 'about' &&
+    [...document.querySelectorAll('#about li')].every((row) => row.querySelector('svg')) &&
+    document.querySelectorAll('#about li').length === Object.keys(PIECE_RADIUS).length,
+);
+
+const about = byId('about');
+
+check('about fits the width', about.scrollWidth <= about.clientWidth, about.scrollWidth);
+
+const gameShared = [];
+const shareGameText = () => byId('shareGame').textContent.trim();
+
+await withBrowser(
+  [
+    [window, 'matchMedia', () => ({ matches: true })],
+    [navigator, 'canShare', () => true],
+    [navigator, 'share', async ({ url }) => gameShared.push(url)],
+  ],
+  shareGame,
+);
+
+check('the game is shared by the phone menu', gameShared[0] === GAME_ADDRESS, gameShared);
+
+await withBrowser(
+  [
+    [window, 'matchMedia', () => ({ matches: false })],
+    [navigator, 'clipboard', { writeText: async (text) => gameShared.push(text) }],
+  ],
+  shareGame,
+);
+
+check(
+  'on a computer, its address is copied',
+  gameShared[1] === GAME_ADDRESS && shareGameText() === 'Link copiado',
+  [gameShared, shareGameText()],
+);
+
+check(
+  'the banner of the link has the same address',
+  document.querySelector('meta[property="og:url"]').content === GAME_ADDRESS,
+);
+
+dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+check('Esc leaves about', game.phase === 'home' && currentScreen === 'home', currentScreen);
+
+const shortcuts = document.querySelector('#home nav').getBoundingClientRect();
+
+check('the home shortcuts fit', shortcuts.left >= 0 && shortcuts.right <= innerWidth, shortcuts);
 
 // ---------- the rhythm: one minute of each mode ----------
 

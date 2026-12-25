@@ -6,7 +6,7 @@ function draw(now, seconds) {
   context.fillStyle = COLOR.page;
   context.fillRect(0, 0, table.width, table.height);
 
-  if (game.phase === 'records') {
+  if (isReading()) {
     return;
   }
 

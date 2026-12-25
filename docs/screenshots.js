@@ -135,6 +135,11 @@ async (sceneName) => {
       showRecords();
     },
 
+    about: async () => {
+      showAbout();
+      await wait(150);
+    },
+
     advanced: async () => {
       openSettings();
       byId('advancedButton').click();

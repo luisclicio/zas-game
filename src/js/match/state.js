@@ -3,7 +3,7 @@
 
 const game = {
   /**
-   * home, records, play and over are what they say.
+   * home, records, about, play and over are what they say.
    * tear: a bomb stopped the match. ending: decided, while the last fruit falls.
    */
   phase: 'home',

@@ -13,6 +13,12 @@ RULES = [
         'Recordes',
         'back',
     ),
+    (
+        ('settings', 'settings-muted', 'settings-advanced', 'settings-erase'),
+        'button',
+        'Sobre',
+        'back',
+    ),
     ('settings-pause', 'icon', 'pause', 'back'),
     ('settings-pause', 'button', 'Recomeçar', 'back'),
     (HOMES, 'mode', 'classic', 'game'),
@@ -25,6 +31,9 @@ RULES = [
     ('home-new', 'button', 'Recordes', 'records-first'),
     ('records-first', 'icon', 'back', 'home-new'),
     (HOMES, 'button', 'Recordes', 'records'),
+    (HOMES, 'button', 'Sobre', 'about'),
+    ('about', 'button', 'Compartilhar o jogo', 'about-shared'),
+    ('about-shared', 'button', 'Link copiado', 'about'),
     (('pause', 'pause-timed', 'pause-zen', 'pause-daily'), 'button', 'Ajustes', 'settings-pause'),
     (None, 'button', 'Ajustes', 'settings'),
     ('settings-pause', 'button', 'Pronto', 'pause'),
@@ -96,7 +105,7 @@ RULES = [
 ]
 
 # Kinds that never need a destination (left out of build/unlinked.txt).
-SILENT = ()
+SILENT = ('website',)  # outside the game
 
 # Frames whose controls are specimens, not navigation (left out of build/unlinked.txt).
 QUIET_FRAMES = (

@@ -50,7 +50,7 @@ addEventListener('keydown', (event) => {
   if ((isEscape || event.key === 'p') && game.phase === 'play' && !game.paused) {
     event.preventDefault(); // or the same Esc would close the pause it opens
     pause();
-  } else if (isEscape && game.phase === 'records') {
+  } else if (isEscape && isReading()) {
     goHome();
   }
 });

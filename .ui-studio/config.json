@@ -39,6 +39,11 @@
       "module": "screens.more"
     },
     {
+      "name": "05 About",
+      "slug": "05-about",
+      "module": "screens.about"
+    },
+    {
       "name": "Options",
       "slug": "options",
       "module": "screens.options.compare"

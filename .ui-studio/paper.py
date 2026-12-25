@@ -229,7 +229,7 @@ def hard(y=5):
     return [dict(color=SHADE, x=round(y * 0.4), y=y, blur=0)]
 
 
-def Btn(parent, label, kind='default', icon=None, w=None, fw=False, x=None, y=None):
+def Btn(parent, label, kind='default', icon=None, w=None, fw=False, x=None, y=None, side=26):
     bg, fg = {
         'primary': (C['brand'], C['onBrand']),
         'default': (C['surface'], C['ink']),
@@ -246,7 +246,7 @@ def Btn(parent, label, kind='default', icon=None, w=None, fw=False, x=None, y=No
         h=56 if kind != 'plain' else 48,
         w=w,
         fw=fw,
-        pad=[0, 26, 0, 26],
+        pad=[0, side, 0, side],
         gap=10,
         r=28,
         fill=bg,

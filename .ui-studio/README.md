@@ -24,6 +24,7 @@ Each screen has a phone frame (`name`) and a desktop one (`desktop-name`).
 | 02 Motion | `motion`: timings of the cut, combo and bomb, and the rules of the gesture |
 | 03 Match over | `over`, `over-record`, `over-timed`, `over-timed-record`, `over-daily`, `over-daily-again`, `over-daily-shared`, `over-shared`, `over-timed-shared`, `share-card`, `share-card-record` |
 | 04 Records and settings | `records`, `records-first`, `records-empty`, `settings`, `settings-muted`, `settings-pause`, `settings-advanced`, `settings-erase` |
+| 05 About | `about`, `about-shared`: the whole page, past the screen |
 | Options, Option 1 to 3 | the study of three directions; Paper was chosen |
 
 Flows: Phone (`home`), First run (`first-run`) and Desktop (`desktop-home`).

@@ -15,6 +15,9 @@ function showScreen(id) {
   }
 }
 
+/** The records and the about page, which have no fruit on the table. */
+const isReading = () => game.phase === 'records' || game.phase === 'about';
+
 /** Tells screen readers what the canvas shows. */
 function announce(text) {
   byId('status').textContent = text;

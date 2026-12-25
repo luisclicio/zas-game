@@ -1,6 +1,9 @@
 'use strict';
 // What tunes the game: the modes, the rhythm, the sizes and the advanced settings.
 
+/** What "Compartilhar o jogo" sends. index.html has it too, for the link's banner. */
+const GAME_ADDRESS = 'https://luisclicio.github.io/zas-game/';
+
 /** Sizes are for a table of 390 x 700; `table.scale` adapts them to the screen. */
 const PIECE_RADIUS = {
   watermelon: 58,

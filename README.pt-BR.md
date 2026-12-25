@@ -32,6 +32,10 @@ Feito com HTML, CSS e JavaScript puros: sem build e sem dependências.
 - Recordes de cada modo, guardados no seu aparelho.
 - Compartilhe o resultado como imagem: pelo menu do celular, copiada ou salva em arquivo.
 
+**Página Sobre**
+- Um botão para compartilhar o jogo, com um banner no link.
+- Uma curiosidade de cada fruta, quem fez o jogo e onde está o código.
+
 **No seu aparelho**
 - Instala pelo navegador, como um app com ícone e janela próprios.
 - Funciona sem internet depois da primeira visita.
@@ -54,9 +58,9 @@ Feito com HTML, CSS e JavaScript puros: sem build e sem dependências.
 |---|---|---|
 | ![Um novo recorde](docs/screenshots/record.png) | ![Os recordes de cada modo](docs/screenshots/records.png) | ![Os ajustes avançados](docs/screenshots/advanced.png) |
 
-A imagem que você compartilha:
-
-<img src="docs/screenshots/share-card.png" alt="Um resultado do desafio do dia como imagem" width="320">
+| Sobre | A imagem que você compartilha |
+|---|---|
+| <img src="docs/screenshots/about.png" alt="A página Sobre, com as frutas" width="320"> | <img src="docs/screenshots/share-card.png" alt="Um resultado do desafio do dia como imagem" width="320"> |
 
 ## Instalar
 

@@ -37,7 +37,7 @@ take_computer() {
 
 take_phone() {
   open_game 390 844
-  for scene in home classic bomb timed zen daily record records advanced; do
+  for scene in home classic bomb timed zen daily record records about advanced; do
     take $scene $scene
   done
 
