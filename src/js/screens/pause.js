@@ -10,7 +10,7 @@ function pause() {
   saveStore();
   fingers.forEach(endCut);
   fingers.clear();
-  byId('pause').showModal();
+  openDialog('pause');
 }
 
 function resume() {
@@ -19,6 +19,8 @@ function resume() {
   wakeAudio();
 }
 
+// At the touch, since a finger that slips a little makes no click. The click is for the keyboard.
+byId('pauseButton').addEventListener('pointerdown', pause);
 byId('pauseButton').addEventListener('click', pause);
 
 // The buttons close the dialog with their value; Esc closes it with none, which also continues.

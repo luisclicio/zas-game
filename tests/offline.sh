@@ -109,16 +109,27 @@ check 'it opens and plays without a connection' "$plays" true
 sed -i "s/^const VERSION = 'dev'/const VERSION = 'next'/" "$site/sw.js"
 sed -i "s/name: 'Zen'/name: 'Zen 2'/" "$site/js/config.js"
 serve
-agent-browser reload >/dev/null
 
-caches_left=$(in_page "
-  const names = async () => (await caches.keys()).join();
-  await until(async () => (await names()) === 'zas-next');
-  return names();
+# coming back to the game looks for the new version, which waits for the match to end
+in_match=$(in_page "
+  restart('classic');
+  game.nextWaveAt = Infinity;
+  document.dispatchEvent(new Event('visibilitychange'));
+  await until(() => isUpdateReady);
+  await wait(300);
+  return [isUpdateReady, game.phase, MODES.zen.name].join();
 ")
-check 'a new version replaces the old copy' "$caches_left" zas-next
+check 'a new version never interrupts a match' "$in_match" 'true,play,Zen'
 
-agent-browser reload >/dev/null
-check 'the next visit plays the new version' "$(in_page 'return MODES.zen.name;')" 'Zen 2'
+in_page "pause(); byId('pause').close('leave');" >/dev/null
+
+for _ in $(seq 20); do
+  version=$(in_page 'return MODES.zen.name;')
+  [ "$version" = 'Zen 2' ] && break
+  sleep 0.3
+done
+check 'back home, the new version opens by itself' "$version" 'Zen 2'
+
+check 'and replaces the old copy' "$(in_page 'return (await caches.keys()).join();')" zas-next
 
 echo finished

@@ -4,7 +4,7 @@
 function openSettings() {
   byId('eraseButton').hidden = game.phase !== 'home'; // never in the middle of a match
   updateInstallRow();
-  byId('settings').showModal();
+  openDialog('settings');
 }
 
 byId('settingsButton').addEventListener('click', openSettings);
@@ -71,7 +71,7 @@ function createSlider({ key, label, min, max, step, unit }) {
 
 byId('advancedButton').addEventListener('click', () => {
   fillAdvanced();
-  byId('advanced').showModal();
+  openDialog('advanced');
   byId('advanced').scrollTop = 0;
 });
 
@@ -87,7 +87,7 @@ byId('resetAdvanced').addEventListener('click', () => {
 
 // ---------- erasing the records ----------
 
-byId('eraseButton').addEventListener('click', () => byId('erase').showModal());
+byId('eraseButton').addEventListener('click', () => openDialog('erase'));
 
 byId('erase').addEventListener('close', () => {
   const isConfirmed = byId('erase').returnValue === 'erase';

@@ -39,10 +39,11 @@ Built with plain HTML, CSS and JavaScript: no build and no dependencies.
 **On your device**
 - Installs from the browser, as an app with its own icon and window.
 - Plays without a connection after the first visit.
-- Updates by itself: a new version downloads in the background and opens on the next visit.
+- Updates by itself: a new version downloads in the background and opens on the home, never in the middle of a match.
 
 **Comfort**
 - Pauses by itself when you leave, and comes back slowly.
+- The phone's back button pauses the match or closes what is open, and leaves the game only from the home.
 - Sound, vibration and a reduced motion option, which starts on if your system asks for it.
 - Advanced settings for the fruit's speed, the cut and the hit areas.
 

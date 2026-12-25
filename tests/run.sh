@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 
 port=${PORT:-8124}
 sizes=("390 844" "1280 800" "844 390")
-suites=(classic settings modes)
+suites=(classic settings modes navigation)
 results=$(mktemp -d)
 
 python3 serve.py ../src "$port" &

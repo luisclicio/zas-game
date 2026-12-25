@@ -49,11 +49,16 @@ byId('installButton').addEventListener('click', async () => {
   updateInstallRow();
 });
 
+// ---------- the offline copy, and its updates ----------
+
+let offlineCopy = null;
+let isUpdateReady = false;
+
 /**
  * The offline copy is used only where the game is published: while developing, it would hide the
  * changes. The tests turn it on with ?pwa in the address.
  */
-function registerOfflineCopy() {
+async function registerOfflineCopy() {
   const isWanted =
     location.protocol === 'https:' || new URLSearchParams(location.search).has('pwa');
 
@@ -61,9 +66,33 @@ function registerOfflineCopy() {
     return;
   }
 
-  navigator.serviceWorker.register('sw.js').catch(() => {
-    // the game still plays, with a connection
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    isUpdateReady = true;
+    followScreen();
   });
+
+  try {
+    offlineCopy = await navigator.serviceWorker.register('sw.js');
+  } catch {
+    // the game still plays, with a connection
+  }
 }
+
+/** The navigation calls it only on the home, so a new version never cuts a match short. */
+function applyUpdate() {
+  if (isUpdateReady && fingers.size === 0) {
+    isUpdateReady = false;
+    location.reload();
+  }
+}
+
+// An installed game can stay open for days: it looks for a new version each time it comes back.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    offlineCopy?.update().catch(() => {
+      // no connection: next time
+    });
+  }
+});
 
 registerOfflineCopy();

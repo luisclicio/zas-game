@@ -42,6 +42,7 @@ const FILES = [
   'js/match/match.js',
   'js/match/draw.js',
   'js/install.js',
+  'js/navigation.js',
   'js/main.js',
 ];
 

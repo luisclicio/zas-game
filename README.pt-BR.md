@@ -39,10 +39,11 @@ Feito com HTML, CSS e JavaScript puros: sem build e sem dependências.
 **No seu aparelho**
 - Instala pelo navegador, como um app com ícone e janela próprios.
 - Funciona sem internet depois da primeira visita.
-- Atualiza sozinho: a versão nova baixa em segundo plano e abre na visita seguinte.
+- Atualiza sozinho: a versão nova baixa em segundo plano e abre na tela de início, nunca no meio de uma partida.
 
 **Conforto**
 - Pausa sozinho quando você sai, e volta devagar.
+- O botão de voltar do celular pausa a partida ou fecha o que estiver aberto, e só sai do jogo no início.
 - Som, vibração e a opção de menos movimento, que já começa ligada se o seu sistema pedir.
 - Ajustes avançados para a velocidade das frutas, o corte e as áreas de acerto.
 
