@@ -18,7 +18,7 @@ Each screen has a phone frame (`name`) and a desktop one (`desktop-name`).
 
 | Page | Frames |
 |---|---|
-| 00 Foundations | colours, type, fruits, bomb, slit and controls |
+| 00 Foundations | colours, type, fruits, bomb, slit, controls, the app's icon and the link's banner |
 | 01 Home | `home`, `home-daily-done`, `home-new`, `first-run` |
 | 02 Match | `game`, `game-miss`, `game-boom`, `start-timed`, `start-zen`, `start-daily`, `game-timed`, `game-timed-last`, `game-timed-bomb`, `game-zen`, `game-daily`, `game-daily-boom`, `pause`, `pause-timed`, `pause-zen`, `pause-daily` |
 | 02 Motion | `motion`: timings of the cut, combo and bomb, and the rules of the gesture |

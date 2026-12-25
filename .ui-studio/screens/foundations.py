@@ -1,14 +1,72 @@
-"""Foundations: colours, type, fruits, bomb and the game's controls."""
+"""Foundations: colours, type, fruits, bomb, the game's controls, the app's icon and the link's banner."""
 
 from paper import *
 
 
+def app_icon(st, x, y, size, corner):
+    """The same drawing as ../src/icon.svg, on 64 x 64."""
+    k = size / 64
+    box = F(
+        st,
+        'App icon',
+        x=x,
+        y=y,
+        w=size,
+        h=size,
+        r=corner * k,
+        fill=C['page'],
+        stroke=C['border'],
+        shadow=hard(4),
+        clip=True,
+    )
+
+    piece(box, 'watermelon', 28.29 * k, 30.35 * k, 21 * k, -28, True)
+    piece(box, 'watermelon', 35.71 * k, 33.65 * k, 21 * k, 152, True, side=1)
+
+
+def link_banner(st, x, y, k):
+    """The same drawing as ../docs/banner.js, on 1200 x 630."""
+    box = F(
+        st,
+        'Link banner',
+        x=x,
+        y=y,
+        w=1200 * k,
+        h=630 * k,
+        fill=C['page'],
+        stroke=C['border'],
+        shadow=hard(4),
+        clip=True,
+    )
+
+    for kind, px, py, radius, turn in (
+        ('cashew', 690, 150, 74, -14),
+        ('lime', 1085, 505, 72, 20),
+        ('bomb', 1090, 135, 66, 10),
+    ):
+        piece(box, kind, px * k, py * k, radius * k, turn)
+
+    for kind, side, px, py, radius, turn in (
+        ('watermelon', 0, 868, 268, 150, -24),
+        ('watermelon', 1, 912, 366, 150, 156),
+        ('orange', 0, 668, 440, 82, -24),
+        ('orange', 1, 700, 512, 82, 156),
+    ):
+        piece(box, kind, px * k, py * k, radius * k, turn, True, side=side)
+
+    STAGE_W[0] = 620 * k
+    at(box, 250 * k, 'Zás', 207 * k, 's')
+    slit(box, line(90 * k, 282 * k, 530 * k, 205 * k), 14 * k, 0)
+    at(box, 425 * k, 'Corte as frutas, fuja da bomba', 36 * k, 'm')
+    at(box, 475 * k, 'Sem anúncios', 36 * k, 'm', C['dim'])
+
+
 def draw():
     st = F(
-        Board('Fundamentos', 'foundations', 1280, 1130),
+        Board('Fundamentos', 'foundations', 1280, 1480),
         'Mesa',
         w=1280,
-        h=1130,
+        h=1480,
         fill=C['page'],
         clip=True,
     )
@@ -94,5 +152,14 @@ def draw():
     Toggle(row, True, 'on')
     Toggle(row, False, 'off')
 
-    for i in ('pause', 'back', 'trophy', 'sliders'):
+    for i in ('pause', 'back', 'trophy', 'sliders', 'about'):
         IconBtn(row, i)
+
+    text(st, 60, 1090, 500, 'Ícone do app', 28, 's', C['ink'], FONT)
+    app_icon(st, 60, 1150, 160, 14)
+    app_icon(st, 250, 1150, 160, 32)  # Android may cut it as a circle
+    app_icon(st, 440, 1150, 64, 14)
+    app_icon(st, 440, 1246, 32, 14)
+
+    text(st, 640, 1090, 500, 'Banner do link', 28, 's', C['ink'], FONT)
+    link_banner(st, 640, 1150, 0.475)
