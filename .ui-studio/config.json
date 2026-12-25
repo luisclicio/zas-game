@@ -1,0 +1,76 @@
+{
+  "name": "Zás",
+  "backend": "figcraft",
+  "file": "design",
+  "kit": "plain",
+  "icons": {
+    "pack": "lucide",
+    "dir": "icons"
+  },
+  "pages": [
+    {
+      "name": "00 Foundations",
+      "slug": "00-foundations",
+      "module": "screens.foundations"
+    },
+    {
+      "name": "01 Home",
+      "slug": "01-home",
+      "module": "screens.home"
+    },
+    {
+      "name": "02 Match",
+      "slug": "02-game",
+      "module": "screens.game"
+    },
+    {
+      "name": "02 Motion",
+      "slug": "02-motion",
+      "module": "screens.motion"
+    },
+    {
+      "name": "03 Match over",
+      "slug": "03-over",
+      "module": "screens.over"
+    },
+    {
+      "name": "04 Records and settings",
+      "slug": "04-more",
+      "module": "screens.more"
+    },
+    {
+      "name": "Options",
+      "slug": "options",
+      "module": "screens.options.compare"
+    },
+    {
+      "name": "Option 1 — Paper",
+      "slug": "option-1",
+      "module": "screens.options.option_1"
+    },
+    {
+      "name": "Option 2 — Night",
+      "slug": "option-2",
+      "module": "screens.options.option_2"
+    },
+    {
+      "name": "Option 3 — Juice",
+      "slug": "option-3",
+      "module": "screens.options.option_3"
+    }
+  ],
+  "flows": [
+    {
+      "name": "Phone",
+      "start": "home"
+    },
+    {
+      "name": "First run",
+      "start": "first-run"
+    },
+    {
+      "name": "Desktop",
+      "start": "desktop-home"
+    }
+  ]
+}
