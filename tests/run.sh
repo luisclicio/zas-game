@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Plays the game in visible browsers, at three sizes at once, and prints what fails.
-# Needs python3 and agent-browser. Another port: PORT=9000 tests/run.sh
+# Needs python3, node and agent-browser. Another port: PORT=9000 tests/run.sh
 set -uo pipefail
 cd "$(dirname "$0")"
 port=${PORT:-8124}; out=$(mktemp -d); sizes=("390 844" "1280 800" "844 390")
@@ -20,6 +20,7 @@ try() {  # width height
   agent-browser close >/dev/null
 }
 for size in "${sizes[@]}"; do try $size > "$out/${size% *}" 2>&1 & jobs+=($!); done
+PORT=$port ./offline.sh > "$out/offline" 2>&1 & jobs+=($!)
 wait "${jobs[@]}"
 
 bad=0
@@ -30,6 +31,8 @@ for size in "${sizes[@]}"; do
   echo "${size/ /x}: $passed checks passed"
   if [ -n "$problems" ]; then echo "$problems"; bad=1; fi
 done
+echo "offline: $(grep -c '^ok ' "$out/offline") of 8 checks passed"
+if grep -v '^ok ' "$out/offline" | grep -q FAIL || [ "$(grep -c '^ok ' "$out/offline")" != 8 ]; then grep -v '^ok ' "$out/offline"; bad=1; fi
 prints=$(cat "$out"/* | grep '^daily fingerprint' | sort -u | wc -l)
 if [ "$prints" = 1 ]; then echo "daily challenge: same sequence at every size"; else echo "FAIL daily challenge differs between sizes"; bad=1; fi
 exit $bad

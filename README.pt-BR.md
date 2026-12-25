@@ -5,7 +5,7 @@
 <h1 align="center">Zás</h1>
 
 <p align="center">
-  Um jogo calmo de cortar frutas no navegador, sem anúncios, sem conta e sem nada para comprar.<br>
+  Um jogo calmo de cortar frutas, que instala pelo navegador e funciona sem internet, sem anúncios, sem conta e sem nada para comprar.<br>
   <a href="https://luisclicio.github.io/zas-game/"><b>Jogar</b></a> · <a href="README.md">Read in English</a>
 </p>
 
@@ -32,6 +32,11 @@ Feito com HTML, CSS e JavaScript puros: sem build e sem dependências.
 - Recordes de cada modo, guardados no seu aparelho.
 - Compartilhe o resultado como imagem: pelo menu do celular, copiada ou salva em arquivo.
 
+**No seu aparelho**
+- Instala pelo navegador, como um app com ícone e janela próprios.
+- Funciona sem internet depois da primeira visita.
+- Atualiza sozinho: a versão nova baixa em segundo plano e abre na visita seguinte.
+
 **Conforto**
 - Pausa sozinho quando você sai, e volta devagar.
 - Som, vibração e a opção de menos movimento, que já começa ligada se o seu sistema pedir.
@@ -53,6 +58,10 @@ A imagem que você compartilha:
 
 <img src="docs/screenshots/share-card.png" alt="Um resultado do desafio do dia como imagem" width="320">
 
+## Instalar
+
+Abra [o jogo](https://luisclicio.github.io/zas-game/), entre em Ajustes e escolha "Instalar no aparelho". No iPhone ou iPad, use o menu Compartilhar do Safari e "Adicionar à Tela de Início". Nos navegadores que não instalam, como o Firefox no computador, ele funciona como página.
+
 ## Rodar no computador
 
 Abra `src/index.html` num navegador. Para jogar num celular da mesma rede, sirva a pasta e abra `http://<endereço do seu computador>:8123`:
@@ -65,7 +74,6 @@ Os testes, a organização do código e a publicação estão no [README em ingl
 
 ## Planejado
 
-- Instalar no aparelho e jogar sem internet.
 - Música.
 
 ## Licença

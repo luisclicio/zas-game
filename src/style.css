@@ -104,9 +104,10 @@ dialog p { color: var(--dim); margin-bottom: 4px; }
 #settings h2 { margin-bottom: 14px; }
 #settings .primary { margin-top: 18px; }
 label, .row { width: 100%; min-height: 62px; display: flex; align-items: center; justify-content: space-between; text-align: left; font-size: 19px; font-weight: 500; border-bottom: 1.5px solid var(--border); cursor: pointer; }
-label small { display: block; color: var(--dim); font-size: 15px; font-weight: 400; }
+label small, .row small { display: block; color: var(--dim); font-size: 15px; font-weight: 400; }
 .row { padding: 0; border: 0; border-bottom: 1.5px solid var(--border); }
-.row:last-of-type, #settings .danger { border-bottom: 0; }
+#settings .danger { border-bottom: 0; }
+#installHelp { cursor: auto; padding: 10px 0; }
 .danger { color: #A8342B; }
 #advanced { width: min(360px, calc(100vw - 32px)); }
 #advanced form { gap: 0; padding-bottom: 26px; }

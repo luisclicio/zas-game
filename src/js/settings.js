@@ -3,6 +3,7 @@
 
 function openSettings() {
   $('eraseButton').hidden = phase !== 'home';   // never in the middle of a match
+  fillInstall();
   $('settings').showModal();
 }
 $('settingsButton').addEventListener('click', openSettings);

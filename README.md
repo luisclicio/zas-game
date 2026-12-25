@@ -5,7 +5,7 @@
 <h1 align="center">Zás</h1>
 
 <p align="center">
-  A calm fruit slicing game for the browser, with no ads, no accounts and nothing to buy.<br>
+  A calm fruit slicing game that installs from the browser and plays offline, with no ads, no accounts and nothing to buy.<br>
   <a href="https://luisclicio.github.io/zas-game/"><b>Play</b></a> · <a href="README.pt-BR.md">Leia em português</a>
 </p>
 
@@ -32,6 +32,11 @@ Built with plain HTML, CSS and JavaScript: no build and no dependencies.
 - Records for each mode, kept on your device.
 - Share a result as a picture: through the phone's share menu, copied, or saved as a file.
 
+**On your device**
+- Installs from the browser, as an app with its own icon and window.
+- Plays without a connection after the first visit.
+- Updates by itself: a new version downloads in the background and opens on the next visit.
+
 **Comfort**
 - Pauses by itself when you leave, and comes back slowly.
 - Sound, vibration and a reduced motion option, which starts on if your system asks for it.
@@ -53,6 +58,10 @@ The picture you share:
 
 <img src="docs/screenshots/share-card.png" alt="A result of the daily challenge as a picture" width="320">
 
+## Install
+
+Open [the game](https://luisclicio.github.io/zas-game/), go to Ajustes and choose "Instalar no aparelho". On an iPhone or iPad, use Safari's share menu and "Add to Home Screen". Browsers that cannot install, such as Firefox on a computer, play it as a page.
+
 ## Run it
 
 Open `src/index.html` in a browser. To play on a phone in the same network, serve the folder and open `http://<your computer's address>:8123`:
@@ -66,9 +75,10 @@ python3 -m http.server 8123 --directory src
 ```sh
 tests/run.sh           # plays the game in a real browser, at three sizes
 docs/screenshots.sh    # retakes the pictures of this page
+docs/icons.sh          # redraws the app's icons from src/icon.svg
 ```
 
-Both need `python3` and [agent-browser](https://github.com/vercel-labs/agent-browser), and open visible windows: keep them in view, because browsers slow hidden ones down.
+The first two need `python3` and [agent-browser](https://github.com/vercel-labs/agent-browser) (the tests, `node` too), and open visible windows: keep them in view, because browsers slow hidden ones down.
 
 ### How it is made
 
@@ -91,7 +101,10 @@ The scripts in `src/js/` share one scope and load in the order below. That keeps
 | `share.js` | The result as a picture, and how it is shared |
 | `screens.js` | Home, match, match over, records and pause |
 | `settings.js` | Settings, advanced settings and erasing the records |
+| `install.js` | Installing on the device, and turning the offline copy on |
 | `main.js` | Buttons, pointer input and the loop |
+
+`src/sw.js` keeps the whole game on the device. A new file of the game has to enter its `FILES`; the tests check that none is missing. It runs only over https, so a local copy never shows old files; add `?pwa` to the address to try it.
 
 The daily challenge has no server: each wave is drawn from the date and its number, in fractions of the table. Changing `PACE`, `newWave`, the seed or the order of `RADIUS` changes everyone's sequence.
 
@@ -99,11 +112,10 @@ The records in the screenshots are fictitious.
 
 ## Publishing
 
-Every push to `main` publishes `src/` on GitHub Pages, through `.github/workflows/pages.yml`.
+Every push to `main` publishes `src/` on GitHub Pages, through `.github/workflows/pages.yml`, which also gives the offline copy its new version.
 
 ## Planned
 
-- Install on the device and play offline.
 - Music.
 
 ## License

@@ -45,7 +45,7 @@ The menus follow these same patterns; they had no research of their own.
 
 ## Decisions
 
-- The screens follow `../src/` at 390 x 844 and 1280 x 800, measured in the browser. Settings are sheets over the home or the pause. Music and installing were drawn before; they are planned, not in the game, so they left the design.
+- The screens follow `../src/` at 390 x 844 and 1280 x 800, measured in the browser. Settings are sheets over the home or the pause. Music was drawn before; it is planned, not in the game, so it left the design. "Instalar no aparelho" shows only where the browser can install; on Apple devices it becomes two lines that tell the way, not drawn here.
 
 - Plain HTML, CSS and JS, no UI library. The icons are our own, in `icons/`.
 - Modes: Classic, Against the clock, Zen and Daily challenge.

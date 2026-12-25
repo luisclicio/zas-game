@@ -32,21 +32,22 @@ def records_empty(W, H):
 
 
 def settings_panel(st, W, H, sound=True, erase=True):
-    p = Panel(st, W, H, 487 if erase else 425); p.text(45.5, 'Ajustes', 32, 's')
+    p = Panel(st, W, H, 549 if erase else 425); p.text(45.5, 'Ajustes', 32, 's')
     for dy, n, on in ((108.5, 'Sons', sound), (170.5, 'Vibração', True), (232, 'Menos movimento', False)):
         p.text(dy if n != 'Menos movimento' else dy - 10, n, 19, 'm', align='min'); p.switch(dy, on, n)
     p.text(245, 'Tira giros e confetes', 15, 'r', C['dim'], 'min')
-    for dy in (138, 200, 262.5, 324.5): p.rule(dy)
-    rows = [(295, 'Ajustes avançados')] + ([(357, 'Apagar recordes')] if erase else [])
+    for dy in (138, 200, 262.5, 324.5) + ((386.5,) if erase else ()): p.rule(dy)
+    rows = [(295, 'Ajustes avançados')] + ([(357, 'Instalar no aparelho'), (419, 'Apagar recordes')] if erase else [])
     for dy, n in rows:
         p.text(dy, n, 19, 'm', C['brandText'] if n == 'Apagar recordes' else C['ink'], 'min'); reg(F(st, 'Row ' + n, x=p.ix, y=p.y + dy - 31, w=p.iw, h=62), 'row', n)
     I(F(st, 'chevron', x=p.ix + p.iw - 22, y=p.y + 284, w=22, h=22), 'chevron', 22, C['ink'], sw=2.4)
-    p.btn(406 if erase else 344, 'Pronto')
+    if erase: I(F(st, 'install', x=p.ix + p.iw - 22, y=p.y + 346, w=22, h=22), 'install', 22, C['ink'], sw=2.4)
+    p.btn(468 if erase else 344, 'Pronto')
     return p
 
 
 def settings(title, slug, W, H, sound=True):
-    """Over the home. From a match's pause, records cannot be erased."""
+    """Over the home. From a match's pause, there is no installing nor erasing."""
     st = home(W, H, title, slug, live=False); settings_panel(st, W, H, sound); return st
 
 

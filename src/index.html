@@ -6,7 +6,10 @@
 <meta name="theme-color" content="#F3EBDD">
 <meta name="description" content="Corte as frutas, fuja da bomba. Sem anúncios.">
 <title>Zás</title>
+<meta name="apple-mobile-web-app-title" content="Zás">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/apple.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -77,6 +80,8 @@
   <label><span>Vibração</span><input type="checkbox" role="switch" id="vibration"></label>
   <label><span>Menos movimento<small>Tira giros e confetes</small></span><input type="checkbox" role="switch" id="calm"></label>
   <button type="button" id="advancedButton" class="row">Ajustes avançados<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button type="button" id="installButton" class="row" hidden>Instalar no aparelho<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4l4-4M5 20h14"/></svg></button>
+  <div id="installHelp" class="row" hidden><span>Instalar no aparelho<small>No Safari, toque em Compartilhar e em Adicionar à Tela de Início</small></span></div>
   <button type="button" id="eraseButton" class="row danger">Apagar recordes</button>
   <button class="primary" autofocus>Pronto</button>
 </form></dialog>
@@ -107,6 +112,7 @@
 <script src="js/share.js"></script>
 <script src="js/screens.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/install.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
