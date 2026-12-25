@@ -19,6 +19,7 @@ const game = {
   score: 0,
   lives: LIVES,
   fruits: 0,
+  comboBonus: 0, // the points that came from combos
   bestCombo: 0,
 
   wave: 0,

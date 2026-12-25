@@ -88,7 +88,7 @@ The game needs none of the tools. The tests and the pictures need `python3`, `no
 
 - `src/`: the game, and all that is published.
 - `tests/`: the checks, which run inside the page.
-- `docs/`: this page's pictures, and the scripts that make them and the icons.
+- `docs/`: this page's pictures, and the scripts that make them, the icons and the banner of shared links (`src/banner.png`).
 - `.ui-studio/`: the mockups, generated from Python ([how](.ui-studio/README.md)).
 
 The state lives in two objects, in `match/state.js`: `game` (the phase, the score, the clock) and `table` (the fruit, the cuts and all that is painted). In every frame, `main.js` calls `step`, which moves the match on, and `draw`, which paints it.

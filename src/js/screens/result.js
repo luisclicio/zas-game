@@ -7,7 +7,7 @@ let isNewRecord = false; // whether the last match set one; the shared picture t
 let ribbons = [];
 
 function showResult({ previous, isRecord }) {
-  const { score, fruits, bestCombo } = game;
+  const { score, fruits, comboBonus, bestCombo } = game;
 
   // a day's best is good, but not a record to celebrate
   isNewRecord = isRecord && game.mode !== 'daily';
@@ -18,6 +18,7 @@ function showResult({ previous, isRecord }) {
   byId('overScore').style.setProperty('--digits', Math.max(3, String(score).length));
   byId('overLine').textContent = resultLine(previous, isRecord);
   byId('overFruits').textContent = fruits;
+  byId('overBonus').textContent = comboBonus;
   byId('overCombo').textContent = bestCombo;
   resetShareButton();
   showScreen('over');

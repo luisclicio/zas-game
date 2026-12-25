@@ -39,6 +39,10 @@ screenshots:
 icons:
     docs/icons.sh
 
+# Redraws the banner that shared links show.
+banner:
+    docs/banner.sh
+
 # Rebuilds the mockups (needs the design tool, see .ui-studio/README.md).
 mockups:
     .ui-studio/build.sh

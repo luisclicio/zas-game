@@ -32,6 +32,15 @@ canvas.addEventListener('pointermove', (event) => {
     return;
   }
 
+  // the release can get lost, outside the window for example: a mouse only cuts while pressed
+  const isPressed = event.pointerType === 'touch' || (event.buttons & 1) === 1;
+
+  if (!isPressed) {
+    liftFinger(event);
+
+    return;
+  }
+
   // a fast finger moves several times between two frames, and each step counts for the cut
   const steps = event.getCoalescedEvents?.() ?? [];
 
@@ -53,6 +62,7 @@ function liftFinger(event) {
 
 canvas.addEventListener('pointerup', liftFinger);
 canvas.addEventListener('pointercancel', liftFinger);
+canvas.addEventListener('lostpointercapture', liftFinger);
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
 addEventListener('resize', () => {

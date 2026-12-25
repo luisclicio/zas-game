@@ -59,7 +59,7 @@ def over(title, slug, W, H, head, score, line1, stats, record=False, copied=Fals
 
     at(st, 295.5, line1, 19, 'm', C['dim'])
 
-    for (n, l), dx in zip(stats, (-66, 57.5)):
+    for (n, l), dx in zip(stats, (-124, -8, 116) if big else (-103, -8, 95)):
         at(st, 347, n, 28, 's', x=c + dx - 60, w=120)
         at(st, 375, l, 15, 'r', C['dim'], x=c + dx - 60, w=120)
 
@@ -109,7 +109,7 @@ def share_card(title, slug, y, head, note, score, stats, record=False, address=N
 
 def draw():
     def page(W, H):
-        st = [('96', 'Frutas'), ('5', 'Maior combo')]
+        st = [('96', 'Frutas'), ('32', 'Bônus'), ('5', 'Maior combo')]
         over('Fim de jogo', 'over', W, H, 'Fim de jogo', '128', 'Recorde 342', st)
 
         over(
@@ -120,7 +120,7 @@ def draw():
             'Novo recorde',
             '361',
             'O anterior era 342',
-            [('268', 'Frutas'), ('6', 'Maior combo')],
+            [('268', 'Frutas'), ('93', 'Bônus'), ('6', 'Maior combo')],
             record=True,
         )
 
@@ -132,7 +132,7 @@ def draw():
             'Tempo esgotado',
             '74',
             'Recorde 87',
-            [('58', 'Frutas'), ('4', 'Maior combo')],
+            [('58', 'Frutas'), ('16', 'Bônus'), ('4', 'Maior combo')],
         )
 
         over(
@@ -143,7 +143,7 @@ def draw():
             'Novo recorde',
             '94',
             'O anterior era 87',
-            [('71', 'Frutas'), ('5', 'Maior combo')],
+            [('71', 'Frutas'), ('23', 'Bônus'), ('5', 'Maior combo')],
             record=True,
         )
 
@@ -151,7 +151,7 @@ def draw():
             'Desafio de hoje',
             '156',
             'Seu melhor de hoje',
-            [('118', 'Frutas'), ('5', 'Maior combo')],
+            [('118', 'Frutas'), ('38', 'Bônus'), ('5', 'Maior combo')],
         )
 
         over('Desafio do dia, resultado', 'over-daily', W, H, *d)
@@ -165,7 +165,7 @@ def draw():
             'Desafio de hoje',
             '121',
             'Seu melhor de hoje é 156',
-            [('97', 'Frutas'), ('4', 'Maior combo')],
+            [('97', 'Frutas'), ('24', 'Bônus'), ('4', 'Maior combo')],
         )
 
         over(
@@ -188,7 +188,7 @@ def draw():
             'Tempo esgotado',
             '74',
             'Recorde 87',
-            [('58', 'Frutas'), ('4', 'Maior combo')],
+            [('58', 'Frutas'), ('16', 'Bônus'), ('4', 'Maior combo')],
             copied=True,
         )
 

@@ -49,13 +49,14 @@ async function waitBriefly(ms) {
 
 const middleY = innerHeight * 0.6;
 
-function touch(type, x, y) {
+function touch(type, x, y, changes = {}) {
   const event = new PointerEvent(type, {
     pointerId: 7,
     pointerType: 'touch',
     clientX: x,
     clientY: y,
     bubbles: true,
+    ...changes,
   });
 
   canvas.dispatchEvent(event);

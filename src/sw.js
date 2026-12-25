@@ -8,7 +8,7 @@ const VERSION = 'dev';
 const CACHE_PREFIX = 'zas-'; // other sites on the same address have caches too
 const CACHE_NAME = CACHE_PREFIX + VERSION;
 
-/** Every file of the game has to be here; tests/offline.sh checks it. */
+/** Every file of the game has to be here, except the banner, which only links use; tests/offline.sh checks it. */
 const FILES = [
   './',
   'style.css',

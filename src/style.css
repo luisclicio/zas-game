@@ -439,7 +439,7 @@ button svg {
 
 dl {
   display: flex;
-  gap: 44px;
+  gap: clamp(12px, 6vw, 44px);
   margin-top: clamp(8px, 3vh, 26px);
 }
 

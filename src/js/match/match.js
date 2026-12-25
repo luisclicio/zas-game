@@ -18,6 +18,7 @@ function startMatch(mode = game.mode, { fromHome = false } = {}) {
     score: 0,
     lives: LIVES,
     fruits: 0,
+    comboBonus: 0,
     bestCombo: 0,
     wave: 0,
     launches: [],

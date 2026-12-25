@@ -45,9 +45,9 @@ putThreeFruits();
 await swipeAcross();
 
 check(
-  'combo: 6 points, 3 fruits, best combo 3',
-  game.score === 6 && game.fruits === 3 && game.bestCombo === 3,
-  [game.score, game.fruits, game.bestCombo],
+  'combo: 6 points, 3 fruits, bonus 3, best combo 3',
+  game.score === 6 && game.fruits === 3 && game.comboBonus === 3 && game.bestCombo === 3,
+  [game.score, game.fruits, game.comboBonus, game.bestCombo],
 );
 
 dropFruit();
@@ -89,7 +89,8 @@ check(
   currentScreen === 'over' &&
     store.best.classic === 6 &&
     textOf('overTitle') === 'Novo recorde' &&
-    textOf('overScore') === '6',
+    textOf('overScore') === '6' &&
+    textOf('overBonus') === '3',
   pageState(),
 );
 
@@ -158,6 +159,24 @@ check(
     store.best.classic === 6,
   pageState(),
 );
+
+// ---------- a mouse whose release got lost ----------
+
+const mouse = (type, x, buttons) => touch(type, x, middleY, { pointerType: 'mouse', buttons });
+
+startQuietMatch('classic');
+mouse('pointerdown', 100, 1);
+mouse('pointermove', 160, 1);
+check('a pressed mouse opens a slit', table.cuts.length === 1 && fingers.size === 1);
+
+table.cuts = [];
+mouse('pointermove', 220, 0);
+mouse('pointermove', 280, 0);
+check('a mouse that is not pressed opens none', table.cuts.length === 0 && fingers.size === 0);
+
+game.lives = 0;
+finishMatch();
+await waitUntil(() => game.phase === 'over', 2500);
 
 // ---------- the home and the settings ----------
 

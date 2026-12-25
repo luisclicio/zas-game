@@ -48,7 +48,7 @@ kept=$(node -e "
 ")
 existing=$(
   cd ../src
-  find . -type f ! -name sw.js ! -name '*.txt' | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' '
+  find . -type f ! -name sw.js ! -name banner.png ! -name '*.txt' | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' '
 )
 check 'the offline copy holds every file of the game' "$kept" "${existing% }"
 

@@ -125,7 +125,7 @@ async (sceneName) => {
     record: async () => {
       clearTable();
       Object.assign(game, { phase: 'over', mode: 'classic', day: DAY });
-      Object.assign(game, { score: 361, fruits: 268, bestCombo: 5 });
+      Object.assign(game, { score: 361, fruits: 268, comboBonus: 93, bestCombo: 5 });
       showResult({ previous: RECORDS.best.classic, isRecord: true });
       await wait(1300);
     },

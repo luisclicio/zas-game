@@ -42,6 +42,7 @@ function scoreCombo(cut) {
   const count = cut.sliced.length;
 
   game.score += count;
+  game.comboBonus += count;
   game.bestCombo = Math.max(game.bestCombo, count);
 
   if (game.mode !== 'zen') {
