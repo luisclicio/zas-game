@@ -639,6 +639,11 @@ dt {
   border: 0;
 }
 
+/* Room for the fuse, which goes past the box */
+#about li[data-piece='bomb'] {
+  padding-top: 22px;
+}
+
 #about li svg {
   flex: none;
   width: 52px;

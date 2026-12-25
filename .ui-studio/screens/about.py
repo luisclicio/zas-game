@@ -33,7 +33,7 @@ INTRO = {
 
 def about(title, slug, W, copied=False):
     big = W > 700
-    H = 956 if big else 1266
+    H = 968 if big else 1278
     x, w = (280, 720) if big else (24, 342)
     STAGE_W[0] = W
     root = Board(title, slug, W, H, y=1500 if big else 0)
@@ -65,6 +65,10 @@ def about(title, slug, W, copied=False):
         left = x + i % columns * 380
         y = top + i // columns * 85.75
         h = 85.75 if len(facts) > 1 else 72
+
+        if kind == 'bomb':
+            y += 12  # room for the fuse
+
         piece(st, kind, left + 26, y + (h - 1.5) / 2, 21, -12)
         first = y + 20.5 if len(facts) > 1 else y + 23.5
         line_of(first, name, 19, 'm', left=left + 68)
@@ -75,17 +79,17 @@ def about(title, slug, W, copied=False):
         if i < len(PIECES) - 1:
             F(st, 'line', x=left, y=y + h - 1.5, w=340 if big else w, h=1.5, fill=C['border'])
 
-    line_of(731 if big else 1040, 'Quem fez', 26, 's')
+    line_of(743 if big else 1052, 'Quem fez', 26, 's')
 
     for i, (name, note) in enumerate(LINKS):
-        y = (754 if big else 1063) + i * 62
+        y = (766 if big else 1075) + i * 62
         line_of(y + 18.5, name, 19, 'm')
         line_of(y + 44.5, note, 15, 'r', C['dim'])
         I(F(st, 'chevron', x=x + w - 22, y=y + 19.5, w=22, h=22), 'chevron', 22, C['ink'], sw=2.4)
         F(st, 'line', x=x, y=y + 60.5, w=w, h=1.5, fill=C['border'])
         reg(F(st, 'Link ' + name, x=x, y=y, w=w, h=62), 'website', name)
 
-    line_of(908.5 if big else 1217.5, 'Letras em Fredoka, uma fonte livre.', 15, 'r', C['dim'])
+    line_of(920.5 if big else 1229.5, 'Letras em Fredoka, uma fonte livre.', 15, 'r', C['dim'])
 
 
 def draw():
