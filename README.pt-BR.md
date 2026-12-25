@@ -67,7 +67,7 @@ Abra [o jogo](https://luisclicio.github.io/zas-game/), entre em Ajustes e escolh
 Abra `src/index.html` num navegador. Para jogar num celular da mesma rede, sirva a pasta e abra `http://<endereço do seu computador>:8123`:
 
 ```sh
-python3 -m http.server 8123 --directory src
+just play       # ou: python3 -m http.server 8123 --directory src
 ```
 
 Os testes, a organização do código e a publicação estão no [README em inglês](README.md#development).

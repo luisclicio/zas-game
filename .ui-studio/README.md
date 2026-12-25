@@ -73,3 +73,18 @@ These timings and limits were approved by playing a first test of the cut. Only 
 - Zen: no bombs, score or end; it only counts the fruits sliced in Records.
 - Daily challenge: a sequence made from the date, the same for everyone, no server; it can be replayed and the day's best counts. Three lives, as in Classic. The result of any mode with a score is shared as a picture (`share-card`): the phone's share menu, else the clipboard, else a file. Speed and hit areas from the advanced settings do not apply.
 - Each mode but Classic opens with its rule, for up to 2 s, once the fruit sliced on the home has fallen past it. In the game, the rules of all modes are in `MODES`, in `../src/js/config.js`.
+
+## Reading the code
+
+The drawing code is short on purpose, because each screen has dozens of pieces. The names that repeat:
+
+| Name | What it is |
+|---|---|
+| `st` | The stage: the frame of one screen |
+| `W`, `H`, `big` | The screen's width and height, and whether it is the computer's |
+| `F`, `I` | Adds a frame (a box) or an icon |
+| `C` | The colours of `tokens.py` |
+| `at` | Text centered on a height |
+| `reg` | Marks a piece as clickable, for `links.py` |
+
+`engine/` comes from the tool that builds the mockups, and is kept as it came.

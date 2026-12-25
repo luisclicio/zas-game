@@ -1,0 +1,6 @@
+# Only formats the Python of the design and of the tests: `just format`.
+line-length = 100
+extend-exclude = [".ui-studio/engine"]
+
+[format]
+quote-style = "single"

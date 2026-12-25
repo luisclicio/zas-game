@@ -1,118 +1,329 @@
-<!DOCTYPE html>
+<!doctype html>
+
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F3EBDD">
-<meta name="description" content="Corte as frutas, fuja da bomba. Sem anúncios.">
-<title>Zás</title>
-<meta name="apple-mobile-web-app-title" content="Zás">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icons/apple.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<canvas id="table" aria-label="Mesa do jogo. Deslize para cortar as frutas."></canvas>
-<p id="status" role="status"></p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F3EBDD" />
+    <meta name="description" content="Corte as frutas, fuja da bomba. Sem anúncios." />
+    <title>Zás</title>
+    <meta name="apple-mobile-web-app-title" content="Zás" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
 
-<main id="home" class="screen" hidden>
-  <h1>Zás<svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path fill="#6B4A2A38" d="M2 62Q180 50 299 4Q180 58 2 62Z"/><path fill="#FFFDF7" d="M0 60Q180 42 300 2Q180 54 0 60Z"/><path fill="#A98F6B" d="M0 60Q140 18 300 2Q170 46 0 60Z"/></svg></h1>
-  <p class="hint">Corte uma fruta para começar</p>
-  <div class="modes">
-    <div class="main"><div class="spot" data-mode="classic"></div><button id="classic" class="mode"><strong>Clássico</strong><span id="classicNote"></span></button></div>
-    <div><div class="spot" data-mode="timed"></div><button id="timed" class="mode"><strong>Contra o tempo</strong><span id="timedNote"></span></button></div>
-    <div><div class="spot" data-mode="zen"></div><button id="zen" class="mode"><strong>Zen</strong><span>Sem bombas</span></button></div>
-    <div><div class="spot" data-mode="daily"></div><button id="daily" class="mode"><strong>Desafio do dia</strong><span id="dailyNote"></span></button></div>
-  </div>
-  <nav><button id="recordsButton" class="plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6C17 13 15 15 12 15C9 15 7 13 7 10ZM12 15v5M8 20h8M7 6H4C4 9 5 10.5 7 11M17 6h3C20 9 19 10.5 17 11"/></svg>Recordes</button>
-  <button id="settingsButton" class="plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg>Ajustes</button></nav>
-</main>
+  <body>
+    <!-- Icons, used by the buttons below -->
+    <svg hidden>
+      <symbol id="trophy-icon" viewBox="0 0 24 24">
+        <path
+          d="M7 4h10v6C17 13 15 15 12 15C9 15 7 13 7 10ZM12 15v5M8 20h8M7 6H4C4 9 5 10.5 7 11M17 6h3C20 9 19 10.5 17 11"
+        />
+      </symbol>
 
-<main id="first" class="screen" hidden>
-  <h1 class="small">Deslize para cortar</h1>
-  <div class="melon spot" data-mode="classic"></div>
-  <h2>Mas nunca a bomba</h2>
-  <p class="hint">Ela tira uma vida</p>
-  <div id="bombSpot"></div>
-</main>
+      <symbol id="sliders-icon" viewBox="0 0 24 24">
+        <path d="M4 8h9M19 8h1M4 16h1M11 16h9" />
+        <circle cx="16" cy="8" r="3" />
+        <circle cx="8" cy="16" r="3" />
+      </symbol>
 
-<main id="match" class="screen" hidden>
-  <header><span id="matchNote"></span><span id="clock" hidden></span><button id="pauseButton" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button></header>
-  <div id="rule" hidden><h2 id="ruleName"></h2><p id="ruleText"></p></div>
-</main>
+      <symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
 
-<main id="over" class="screen" hidden>
-  <h1 id="overTitle" class="small"></h1>
-  <p id="overScore"></p>
-  <p id="overLine"></p>
-  <dl><div><dd id="overFruits"></dd><dt>Frutas</dt></div><div><dd id="overCombo"></dd><dt>Maior combo</dt></div></dl>
-  <div id="leftovers"></div>
-  <button id="again" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12C5 8 8 5 12 5s7 3 7 7-3 7-7 7c-2.5 0-4.7-1.2-6-3.2M5 7v5h5"/></svg>Jogar de novo</button>
-  <button id="share" class="paper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4l4 4M5 13v7h14v-7"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span id="shareText">Compartilhar</span></button>
-  <button id="leave" class="plain">Início</button>
-</main>
+      <symbol id="restart-icon" viewBox="0 0 24 24">
+        <path d="M5 12C5 8 8 5 12 5s7 3 7 7-3 7-7 7c-2.5 0-4.7-1.2-6-3.2M5 7v5h5" />
+      </symbol>
 
-<main id="records" class="screen" hidden>
-  <div class="sheet">
-    <button id="recordsBack" class="icon" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6l6 6"/></svg></button>
-    <h1>Recordes</h1>
-    <ul id="recordList"></ul>
-    <div id="noRecords" hidden>
-      <svg viewBox="0 0 240 96" aria-hidden="true"><circle cx="36" cy="48" r="32"/><circle cx="120" cy="48" r="45"/><circle cx="204" cy="48" r="32"/></svg>
-      <h2>Nenhuma partida ainda</h2><p>Seu melhor resultado aparece aqui</p>
-      <button id="recordsPlay" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7Z"/></svg>Jogar</button>
-    </div>
-  </div>
-</main>
+      <symbol id="share-icon" viewBox="0 0 24 24">
+        <path d="M12 15V4M8 8l4-4l4 4M5 13v7h14v-7" />
+      </symbol>
 
-<dialog id="pause" aria-labelledby="pauseTitle"><form method="dialog">
-  <h2 id="pauseTitle">Pausa</h2>
-  <button class="primary" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7Z"/></svg>Continuar</button>
-  <button class="soft" id="pauseRestart" value="restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12C5 8 8 5 12 5s7 3 7 7-3 7-7 7c-2.5 0-4.7-1.2-6-3.2M5 7v5h5"/></svg>Recomeçar</button>
-  <button type="button" id="pauseSettings" class="soft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/></svg>Ajustes</button>
-  <button class="plain" id="pauseLeave" value="leave">Sair</button>
-</form></dialog>
+      <symbol id="check-icon" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></symbol>
+      <symbol id="back-icon" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6l6 6" /></symbol>
+      <symbol id="play-icon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7Z" /></symbol>
+      <symbol id="chevron-icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></symbol>
 
-<dialog id="settings" aria-labelledby="settingsTitle"><form method="dialog">
-  <h2 id="settingsTitle">Ajustes</h2>
-  <label><span>Sons</span><input type="checkbox" role="switch" id="sound"></label>
-  <label><span>Vibração</span><input type="checkbox" role="switch" id="vibration"></label>
-  <label><span>Menos movimento<small>Tira giros e confetes</small></span><input type="checkbox" role="switch" id="calm"></label>
-  <button type="button" id="advancedButton" class="row">Ajustes avançados<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-  <button type="button" id="installButton" class="row" hidden>Instalar no aparelho<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4l4-4M5 20h14"/></svg></button>
-  <div id="installHelp" class="row" hidden><span>Instalar no aparelho<small>No Safari, toque em Compartilhar e em Adicionar à Tela de Início</small></span></div>
-  <button type="button" id="eraseButton" class="row danger">Apagar recordes</button>
-  <button class="primary" autofocus>Pronto</button>
-</form></dialog>
+      <symbol id="install-icon" viewBox="0 0 24 24">
+        <path d="M12 4v11M8 11l4 4l4-4M5 20h14" />
+      </symbol>
+    </svg>
 
-<dialog id="advanced" aria-labelledby="advancedTitle"><form method="dialog">
-  <h2 id="advancedTitle">Ajustes avançados</h2>
-  <div id="fields"></div>
-  <label><span>Mostrar área de acerto</span><input type="checkbox" role="switch" id="hitAreas"></label>
-  <p class="note">Velocidade e áreas não valem no Desafio do dia, que é igual para todos.</p>
-  <button type="button" id="resetAdvanced" class="soft">Voltar ao padrão</button>
-  <button class="primary" autofocus>Pronto</button>
-</form></dialog>
+    <canvas id="table" aria-label="Mesa do jogo. Deslize para cortar as frutas."></canvas>
+    <p id="status" role="status"></p>
 
-<dialog id="erase" aria-labelledby="eraseTitle"><form method="dialog">
-  <h2 id="eraseTitle">Apagar recordes?</h2>
-  <p>Os resultados dos quatro modos somem deste aparelho.</p>
-  <button class="primary" value="erase">Apagar</button>
-  <button class="plain" autofocus>Cancelar</button>
-</form></dialog>
+    <!-- Home: the fruit is painted on the canvas, over each .spot -->
+    <main id="home" class="screen" hidden>
+      <h1>
+        Zás
+        <svg viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#6B4A2A38" d="M2 62Q180 50 299 4Q180 58 2 62Z" />
+          <path fill="#FFFDF7" d="M0 60Q180 42 300 2Q180 54 0 60Z" />
+          <path fill="#A98F6B" d="M0 60Q140 18 300 2Q170 46 0 60Z" />
+        </svg>
+      </h1>
 
-<script src="js/art.js"></script>
-<script src="js/config.js"></script>
-<script src="js/store.js"></script>
-<script src="js/match.js"></script>
-<script src="js/gesture.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/draw.js"></script>
-<script src="js/share.js"></script>
-<script src="js/screens.js"></script>
-<script src="js/settings.js"></script>
-<script src="js/install.js"></script>
-<script src="js/main.js"></script>
-</body>
+      <p class="hint">Corte uma fruta para começar</p>
+
+      <div class="modes">
+        <div class="main">
+          <div class="spot" data-mode="classic"></div>
+
+          <button id="classic" class="mode">
+            <strong>Clássico</strong>
+            <span id="classicNote"></span>
+          </button>
+        </div>
+
+        <div>
+          <div class="spot" data-mode="timed"></div>
+
+          <button id="timed" class="mode">
+            <strong>Contra o tempo</strong>
+            <span id="timedNote"></span>
+          </button>
+        </div>
+
+        <div>
+          <div class="spot" data-mode="zen"></div>
+
+          <button id="zen" class="mode">
+            <strong>Zen</strong>
+            <span>Sem bombas</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="spot" data-mode="daily"></div>
+
+          <button id="daily" class="mode">
+            <strong>Desafio do dia</strong>
+            <span id="dailyNote"></span>
+          </button>
+        </div>
+      </div>
+
+      <nav>
+        <button id="recordsButton" class="plain">
+          <svg aria-hidden="true"><use href="#trophy-icon" /></svg>
+          Recordes
+        </button>
+
+        <button id="settingsButton" class="plain">
+          <svg aria-hidden="true"><use href="#sliders-icon" /></svg>
+          Ajustes
+        </button>
+      </nav>
+    </main>
+
+    <!-- First visit -->
+    <main id="first" class="screen" hidden>
+      <h1 class="small">Deslize para cortar</h1>
+      <div class="melon spot" data-mode="classic"></div>
+      <h2>Mas nunca a bomba</h2>
+      <p class="hint">Ela tira uma vida</p>
+      <div id="bombSpot"></div>
+    </main>
+
+    <!-- Match: the score, the lives and the fruit are painted on the canvas -->
+    <main id="match" class="screen" hidden>
+      <header>
+        <span id="matchNote"></span>
+        <span id="clock" hidden></span>
+
+        <button id="pauseButton" aria-label="Pausar">
+          <svg aria-hidden="true"><use href="#pause-icon" /></svg>
+        </button>
+      </header>
+
+      <div id="rule" hidden>
+        <h2 id="ruleName"></h2>
+        <p id="ruleText"></p>
+      </div>
+    </main>
+
+    <!-- Result -->
+    <main id="over" class="screen" hidden>
+      <h1 id="overTitle" class="small"></h1>
+      <p id="overScore"></p>
+      <p id="overLine"></p>
+
+      <dl>
+        <div>
+          <dd id="overFruits"></dd>
+          <dt>Frutas</dt>
+        </div>
+
+        <div>
+          <dd id="overCombo"></dd>
+          <dt>Maior combo</dt>
+        </div>
+      </dl>
+
+      <div id="leftovers"></div>
+
+      <button id="again" class="primary">
+        <svg aria-hidden="true"><use href="#restart-icon" /></svg>
+        Jogar de novo
+      </button>
+
+      <button id="share" class="paper">
+        <svg class="share-icon" aria-hidden="true"><use href="#share-icon" /></svg
+        ><svg class="done-icon" aria-hidden="true"><use href="#check-icon" /></svg>
+        <span id="shareText">Compartilhar</span>
+      </button>
+
+      <button id="leave" class="plain">Início</button>
+    </main>
+
+    <!-- Records -->
+    <main id="records" class="screen" hidden>
+      <div class="sheet">
+        <button id="recordsBack" class="icon" aria-label="Voltar">
+          <svg aria-hidden="true"><use href="#back-icon" /></svg>
+        </button>
+
+        <h1>Recordes</h1>
+        <ul id="recordList"></ul>
+
+        <div id="noRecords" hidden>
+          <svg viewBox="0 0 240 96" aria-hidden="true">
+            <circle cx="36" cy="48" r="32" />
+            <circle cx="120" cy="48" r="45" />
+            <circle cx="204" cy="48" r="32" />
+          </svg>
+
+          <h2>Nenhuma partida ainda</h2>
+          <p>Seu melhor resultado aparece aqui</p>
+
+          <button id="recordsPlay" class="primary">
+            <svg aria-hidden="true"><use href="#play-icon" /></svg>
+            Jogar
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Pause -->
+    <dialog id="pause" aria-labelledby="pauseTitle">
+      <form method="dialog">
+        <h2 id="pauseTitle">Pausa</h2>
+
+        <button class="primary" autofocus>
+          <svg aria-hidden="true"><use href="#play-icon" /></svg>
+          Continuar
+        </button>
+
+        <button class="soft" id="pauseRestart" value="restart">
+          <svg aria-hidden="true"><use href="#restart-icon" /></svg>
+          Recomeçar
+        </button>
+
+        <button type="button" id="pauseSettings" class="soft">
+          <svg aria-hidden="true"><use href="#sliders-icon" /></svg>
+          Ajustes
+        </button>
+
+        <button class="plain" id="pauseLeave" value="leave">Sair</button>
+      </form>
+    </dialog>
+
+    <!-- Settings -->
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <form method="dialog">
+        <h2 id="settingsTitle">Ajustes</h2>
+
+        <label>
+          <span>Sons</span>
+          <input type="checkbox" role="switch" id="sound" />
+        </label>
+
+        <label>
+          <span>Vibração</span>
+          <input type="checkbox" role="switch" id="vibration" />
+        </label>
+
+        <label>
+          <span>
+            Menos movimento
+            <small>Tira giros e confetes</small>
+          </span>
+
+          <input type="checkbox" role="switch" id="calm" />
+        </label>
+
+        <button type="button" id="advancedButton" class="row">
+          Ajustes avançados
+          <svg aria-hidden="true"><use href="#chevron-icon" /></svg>
+        </button>
+
+        <button type="button" id="installButton" class="row" hidden>
+          Instalar no aparelho
+          <svg aria-hidden="true"><use href="#install-icon" /></svg>
+        </button>
+
+        <div id="installHelp" class="row" hidden>
+          <span>
+            Instalar no aparelho
+            <small>No Safari, toque em Compartilhar e em Adicionar à Tela de Início</small>
+          </span>
+        </div>
+
+        <button type="button" id="eraseButton" class="row danger">Apagar recordes</button>
+        <button class="primary" autofocus>Pronto</button>
+      </form>
+    </dialog>
+
+    <!-- Advanced settings: the sliders come from js/config.js -->
+    <dialog id="advanced" aria-labelledby="advancedTitle">
+      <form method="dialog">
+        <h2 id="advancedTitle">Ajustes avançados</h2>
+        <div id="fields"></div>
+
+        <label>
+          <span>Mostrar área de acerto</span>
+          <input type="checkbox" role="switch" id="hitAreas" />
+        </label>
+
+        <p class="note">Velocidade e áreas não valem no Desafio do dia, que é igual para todos.</p>
+        <button type="button" id="resetAdvanced" class="soft">Voltar ao padrão</button>
+        <button class="primary" autofocus>Pronto</button>
+      </form>
+    </dialog>
+
+    <!-- Erasing the records -->
+    <dialog id="erase" aria-labelledby="eraseTitle">
+      <form method="dialog">
+        <h2 id="eraseTitle">Apagar recordes?</h2>
+        <p>Os resultados dos quatro modos somem deste aparelho.</p>
+        <button class="primary" value="erase">Apagar</button>
+        <button class="plain" autofocus>Cancelar</button>
+      </form>
+    </dialog>
+
+    <!-- Plain scripts that share one scope, in this order, so the game also opens from the disk -->
+    <script src="js/art.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/helpers.js"></script>
+    <script src="js/match/state.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/canvas.js"></script>
+    <script src="js/screens/screens.js"></script>
+    <script src="js/screens/home.js"></script>
+    <script src="js/screens/match-screen.js"></script>
+    <script src="js/screens/pause.js"></script>
+    <script src="js/screens/share-card.js"></script>
+    <script src="js/screens/share.js"></script>
+    <script src="js/screens/result.js"></script>
+    <script src="js/screens/records.js"></script>
+    <script src="js/screens/settings.js"></script>
+    <script src="js/match/waves.js"></script>
+    <script src="js/match/bomb.js"></script>
+    <script src="js/match/gesture.js"></script>
+    <script src="js/match/match.js"></script>
+    <script src="js/match/draw.js"></script>
+    <script src="js/install.js"></script>
+    <script src="js/main.js"></script>
+  </body>
 </html>

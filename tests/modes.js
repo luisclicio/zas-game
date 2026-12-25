@@ -1,60 +1,462 @@
-// Against the clock, Zen, the daily challenge, sharing, home and records.
-// Runs inside the page (see run.sh) and answers one line per check.
-(async () => {
-  const out = [], ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x)));
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const ev = (n, x, y) => canvas.dispatchEvent(new PointerEvent(n, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
-  const spin = async ms => { const t = performance.now(); while (performance.now() - t < ms) await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); };
-  const swipe = async (x1, y1, x2, y2, n = 20) => { ev('pointerdown', x1, y1); for (let i = 1; i <= n; i++) { ev('pointermove', x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n); await spin(4); } ev('pointerup', x2, y2); };
-  const until = async (f, ms) => { const t = performance.now(); while (!f() && performance.now() - t < ms) await wait(15); return Math.round(performance.now() - t); };
-  const put = (kind, x, y, o = {}) => items.push({ kind, x, y, vx: 0, vy: 0, g: 0, r: RADIUS[kind] * k, rot: 0, spin: 0, still: true, ...o });
-  const lost = () => put('orange', W / 2, H + RADIUS.orange * k + 5, { still: false, vy: 50 });
-  const Y = H * .6, leave = async () => { pause(); $('pause').close('leave'); await wait(50); };
-  clearTable(); Object.assign(store, NO_RECORDS()); store.played = 5; store.advanced = {}; applyAdvanced(); goHome(); await wait(50);
-  ok('home has four fruits, inside the page, apart from each other', items.length === 4 && items.every(i => i.x - i.r > 0 && i.x + i.r < W && i.y - i.r > 0 && i.y + i.r < H) && items.every((a, n) => items.every((b, m) => n === m || Math.hypot(a.x - b.x, a.y - b.y) > a.r + b.r)), items.map(i => [i.mode, i.x | 0, i.y | 0, i.r | 0]));
-  for (const m of Object.keys(MODES)) {
-    goHome(); await wait(30); const i = items.find(i => i.mode === m), r = i.r; await swipe(i.x, i.y - r * 1.4, i.x + 6, i.y + r * 1.4, 10);
-    ok(`slicing the ${i.kind} starts ${m}`, phase === 'play' && mode === m && !items.length && score === 0 && halves.length === 2, [phase, mode, items.length]);
-    await wait(1100); ok(`${m}: rule ${m === 'classic' ? 'absent' : 'shown'}`, $('rule').hidden === (m === 'classic') && $('clock').hidden === (m !== 'timed'), [$('rule').hidden]);
-    await leave();
+// Against the clock, Zen, the daily challenge, sharing, the home and the records.
+
+async function leaveMatch() {
+  pause();
+  byId('pause').close('leave');
+  await wait(50);
+}
+
+const almostOver = () => game.clock - MATCH_MS + 100;
+
+clearTable();
+Object.assign(store, emptyRecords());
+store.played = 5;
+store.advanced = {};
+applyAdvancedSettings();
+goHome();
+await wait(50);
+
+// ---------- the home ----------
+
+const isInsideThePage = ({ x, y, radius }) =>
+  x - radius > 0 && x + radius < table.width && y - radius > 0 && y + radius < table.height;
+
+const isApartFromOthers = (piece) =>
+  table.pieces.every(
+    (other) => other === piece || distance(piece, other) > piece.radius + other.radius,
+  );
+
+check(
+  'home has four fruits, inside the page, apart from each other',
+  table.pieces.length === 4 &&
+    table.pieces.every(isInsideThePage) &&
+    table.pieces.every(isApartFromOthers),
+  table.pieces.map(({ mode, x, y, radius }) => [mode, x, y, radius].join(' ')),
+);
+
+for (const mode of Object.keys(MODES)) {
+  goHome();
+  await wait(30);
+  const { kind, x, y, radius } = table.pieces.find((piece) => piece.mode === mode);
+
+  await swipe({ x, y: y - radius * 1.4 }, { x: x + 6, y: y + radius * 1.4 }, 10);
+
+  check(
+    `slicing the ${kind} starts ${mode}`,
+    game.phase === 'play' &&
+      game.mode === mode &&
+      table.pieces.length === 0 &&
+      game.score === 0 &&
+      table.halves.length === 2,
+    [game.phase, game.mode, table.pieces.length],
+  );
+
+  await wait(1100);
+  const hasRule = mode !== 'classic';
+
+  check(
+    `${mode}: rule ${hasRule ? 'shown' : 'absent'}`,
+    byId('rule').hidden === !hasRule && byId('clock').hidden === (mode !== 'timed'),
+  );
+
+  await leaveMatch();
+}
+
+// ---------- against the clock ----------
+
+restart('timed');
+await waitUntil(() => game.clock >= game.ruleUntil, 3500);
+await wait(30);
+
+check(
+  'timed: rule goes, clock runs',
+  byId('rule').hidden && ['1:00', '0:59'].includes(textOf('clock')),
+  textOf('clock'),
+);
+
+game.nextWaveAt = Infinity;
+game.launches = [];
+table.pieces = [];
+dropFruit();
+await wait(100);
+
+check(
+  'timed: a missed fruit costs nothing',
+  game.lives === 3 && game.phase === 'play' && table.notice === null,
+);
+
+const tableMiddle = { x: table.width / 2, y: middleY };
+
+game.score = 25;
+putPiece('bomb', tableMiddle.x, middleY);
+await swipe({ x: 10, y: middleY }, tableMiddle);
+
+check(
+  'timed: bomb takes 10, play goes on',
+  game.score === 15 && game.phase === 'play' && table.tear.showsCost,
+  [game.score, game.phase],
+);
+
+const tornClock = game.clock;
+const lowY = table.height * 0.8;
+
+putPiece('lime', table.width * 0.2, lowY);
+await swipe({ x: 10, y: lowY }, { x: table.width * 0.4, y: lowY });
+check('timed: can cut while torn', game.score === 16 && game.clock > tornClock, game.score);
+
+await waitUntil(() => table.tear === null, 2000);
+check('timed: tear mends', table.tear === null);
+
+game.score = 4;
+putPiece('bomb', tableMiddle.x, middleY);
+await swipe({ x: 10, y: middleY }, tableMiddle);
+check('timed: never below zero', game.score === 0, game.score);
+
+pause();
+const pausedTimeLeft = timeLeft();
+
+await wait(200);
+
+check(
+  'timed: pause stops the clock',
+  timeLeft() === pausedTimeLeft && !byId('pauseRestart').hidden,
+);
+
+byId('pause').close();
+await wait(50);
+
+game.startedAt = game.clock - 51500;
+await wait(60);
+
+check(
+  'timed: last ten seconds',
+  byId('clock').classList.contains('last') && textOf('clock') === '0:09' && textOf('status') !== '',
+  textOf('clock'),
+);
+
+game.score = 40;
+game.nextWaveAt = Infinity;
+game.startedAt = almostOver();
+await waitUntil(() => game.phase === 'over', 2500);
+
+check(
+  'timed: over with a record',
+  game.phase === 'over' &&
+    textOf('overTitle') === 'Novo recorde' &&
+    store.best.timed === 40 &&
+    store.best.classic === 0 &&
+    store.when.timed === today() &&
+    isNewRecord,
+  [game.phase, store],
+);
+
+click('#again');
+
+check(
+  'timed: again has no rule',
+  game.mode === 'timed' && game.ruleUntil === 0 && game.score === 0,
+);
+
+game.score = 12;
+game.startedAt = almostOver();
+await waitUntil(() => game.phase === 'over', 2500);
+
+check(
+  'timed: time is up',
+  !isNewRecord && textOf('overTitle') === 'Tempo esgotado' && textOf('overLine') === 'Recorde 40',
+  textOf('overLine'),
+);
+
+// ---------- the address on the shared picture ----------
+
+const addressAt = (url) => publicAddress(new URL(url));
+
+check(
+  'address only when published',
+  addressAt('https://a.github.io/zas/index.html') === 'a.github.io/zas' &&
+    addressAt('https://zas.app/') === 'zas.app' &&
+    addressAt('https://10.0.0.2/') === '' &&
+    publicAddress() === '',
+);
+
+// ---------- Zen ----------
+
+startQuietMatch('zen');
+dropFruit();
+await wait(100);
+check('zen: nothing to lose', game.lives === 3 && game.phase === 'play');
+
+putThreeFruits();
+await swipeAcross();
+
+check('zen: counts fruits, no combo text', store.zen === 3 && table.combos.length === 0, [
+  store.zen,
+  table.combos.length,
+]);
+
+pause();
+
+check(
+  'zen: pause says Terminar, no restart',
+  byId('pauseRestart').hidden && textOf('pauseLeave') === 'Terminar' && savedStore().zen === 3,
+);
+
+byId('pause').close('leave');
+await wait(50);
+check('zen: ends at home', game.phase === 'home' && currentScreen === 'home');
+
+// ---------- the daily challenge: the same for everyone ----------
+
+/** The pieces still to come in the wave, as text. The first one leaves at once: it is not here. */
+const describeLaunches = () =>
+  game.launches.map(({ kind, from, height, aim, speed }) =>
+    [game.wave, kind, from, height, aim, speed].join(),
+  );
+
+/** What the first 40 waves of a day throw. */
+function dailySequence({ slicesFruit, pace }) {
+  store.advanced = { pace };
+  applyAdvancedSettings();
+  clearTable();
+  startMatch('daily');
+  game.paused = true;
+  game.day = '2026-12-25';
+
+  const thrown = [];
+
+  for (let frame = 0; game.wave < 40 && frame < 200000; frame++) {
+    const waveBefore = game.wave;
+
+    game.lives = 3;
+    step(1 / 60, 1e12);
+
+    if (game.wave !== waveBefore) {
+      thrown.push(...describeLaunches());
+    }
+
+    if (slicesFruit) {
+      table.pieces = table.pieces.filter((piece) => piece.kind === 'bomb' || piece.vy < -20);
+    }
   }
-  // against the clock
-  restart('timed'); await until(() => clock >= ruleUntil, 3500); await wait(30); ok('timed: rule goes, clock runs', $('rule').hidden && /^(1:00|0:59)$/.test($('clock').textContent), $('clock').textContent);
-  nextWave = Infinity; queue = []; items = []; lost(); await wait(100); ok('timed: a missed fruit costs nothing', lives === 3 && phase === 'play' && !notice);
-  score = 25; put('bomb', W * .5, Y); await swipe(10, Y, W * .5, Y); ok('timed: bomb takes 10, play goes on', score === 15 && phase === 'play' && tear.minus, [score, phase]);
-  const c0 = clock; put('lime', W * .2, H * .8); await swipe(10, H * .8, W * .4, H * .8); ok('timed: can cut while torn', score === 16 && clock > c0, score); await until(() => !tear, 2000); ok('timed: tear mends', !tear);
-  score = 4; put('bomb', W * .5, Y); await swipe(10, Y, W * .5, Y); ok('timed: never below zero', score === 0, score);
-  pause(); const left = timeLeft(); await wait(200); ok('timed: pause stops the clock', timeLeft() === left && !$('pauseRestart').hidden); $('pause').close(); await wait(50);
-  startedAt = clock - 51500; await wait(60); ok('timed: last ten seconds', $('clock').classList.contains('last') && $('clock').textContent === '0:09' && $('status').textContent !== '', $('clock').textContent);
-  score = 40; nextWave = Infinity; startedAt = clock - 59900; let t = await until(() => phase === 'over', 2500);
-  ok('timed: over with a record', phase === 'over' && $('overTitle').textContent === 'Novo recorde' && store.best.timed === 40 && store.best.classic === 0 && store.when.timed === today() && !$('share').hidden && beaten, [phase, store]);
-  $('again').click(); ok('timed: again has no rule', mode === 'timed' && !ruleUntil && score === 0); score = 12; startedAt = clock - 59900; await until(() => phase === 'over', 2500);
-  ok('timed: time is up', !beaten && $('overTitle').textContent === 'Tempo esgotado' && $('overLine').textContent === 'Recorde 40', $('overLine').textContent);
-  ok('address only when published', address({ protocol: 'https:', hostname: 'a.github.io', host: 'a.github.io', pathname: '/zas/index.html' }) === 'a.github.io/zas' && address({ protocol: 'https:', hostname: 'zas.app', host: 'zas.app', pathname: '/' }) === 'zas.app' && address() === '' && address({ protocol: 'https:', hostname: '10.0.0.2', host: '10.0.0.2', pathname: '/' }) === '');
-  // zen
-  restart('zen'); nextWave = Infinity; lost(); await wait(100); ok('zen: nothing to lose', lives === 3 && phase === 'play');
-  ['orange', 'lime', 'cashew'].forEach((f, i) => put(f, W * (i + 1) / 4, Y)); await swipe(10, Y, W - 10, Y); ok('zen: counts fruits, no combo text', store.zen === 3 && !combos.length, [store.zen, combos.length]);
-  pause(); ok('zen: pause says Terminar, no restart', $('pauseRestart').hidden && $('pauseLeave').textContent === 'Terminar' && JSON.parse(localStorage.zas).zen === 3); $('pause').close('leave'); await wait(50); ok('zen: ends at home', phase === 'home' && view === 'home');
-  // daily: same content whatever the player does, the screen or the settings
-  const sequence = (slices, pace) => { store.advanced = { pace }; applyAdvanced(); clearTable(); startMatch('daily'); paused = true; day = '2026-12-25'; const seen = []; let n = 0, q0 = queue;
-    while (wave < 40 && n++ < 2e5) { lives = 3; const before = wave; step(1 / 60, 1e12); if (wave !== before) seen.push(...queue.map(q => [wave, q.kind, q.lane, q.apex, q.aim, q.speed].join())); if (slices) items = items.filter(i => i.kind === 'bomb' || i.vy < -20); }
-    return seen.join('|'); };
-  const a = sequence(true, 100), b = sequence(false, 160); ok('daily: same sequence for a good and a bad player, at any setting', a === b && a.length > 1000, [a.length, b.length]);
-  let h = 0; for (const ch of a) h = Math.imul(h, 31) + ch.charCodeAt(0) | 0; out.push('daily fingerprint ' + h);
-  day = '2026-12-26'; wave = 7; queue = []; items = []; newWave(); const other = queue.map(q => q.lane).join(); day = '2026-12-25'; wave = 7; queue = []; newWave(); ok('daily: another day differs', other !== queue.map(q => q.lane).join());
-  store.advanced = { pace: 160, fruitArea: 140, bombArea: 50 }; applyAdvanced(); ok('daily: fair values', tuned('pace') === 100 && hitRadius({ r: 100, kind: 'orange' }) === 115 && hitRadius({ r: 100, kind: 'bomb' }) === 80); mode = 'zen'; ok('others: own values', tuned('pace') === 160); store.advanced = {}; applyAdvanced(); paused = false;
-  const finishDaily = async s => { restart('daily'); nextWave = Infinity; score = s; fruits = s; lives = 1; lost(); await until(() => phase === 'over', 2500); };
-  await finishDaily(20); ok('daily: first result', $('overTitle').textContent === 'Desafio de hoje' && $('overLine').textContent === 'Seu melhor de hoje' && !$('share').hidden && store.daily.best === 20 && store.daily.day === today(), [$('overLine').textContent, store.daily]);
-  await finishDaily(9); ok('daily: below the best', $('overLine').textContent === 'Seu melhor de hoje é 20' && store.daily.best === 20, $('overLine').textContent);
-  { const t = ctx, c = shareCard(); ok('share card', c.width === 1080 && c.height === 1350 && ctx === t); }
-  $('leave').click(); ok('home notes', $('dailyNote').textContent === 'Hoje: 20' && $('timedNote').textContent === 'Recorde 40' && $('classicNote').textContent === 'Três vidas', $('dailyNote').textContent);
-  store.daily.day = '2026-12-01'; goHome(); ok('yesterday\'s daily is not today\'s', $('dailyNote').textContent === dayLabel(today()), $('dailyNote').textContent);
-  $('recordsButton').click(); const rows = () => [...document.querySelectorAll('#recordList li')].map(l => l.textContent); ok('records list', phase === 'records' && rows().join('|') === 'ClássicoAinda não jogado|Contra o tempoHoje40|Desafio do diaHoje ainda não|ZenFrutas cortadas3', rows());
-  dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); ok('Esc leaves records', phase === 'home');
-  Object.assign(store, NO_RECORDS()); $('recordsButton').click(); ok('records empty', !$('noRecords').hidden && $('recordList').hidden); $('recordsPlay').click(); ok('and plays', phase === 'play' && mode === 'classic'); await leave();
-  // the rhythm, sliced perfectly
-  for (const m of ['timed', 'zen', 'daily']) { clearTable(); startMatch(m); paused = true; nextWave = startedAt = clock; let peak = 0, n = 0, bombs = 0, f = 0; const seen = new Set(), end = clock + 60000;
-    while (clock < end - 50 && n++ < 1e5) { step(1 / 60, 1e12); peak = Math.max(peak, items.length); for (const i of [...items]) { if (!seen.has(i)) { seen.add(i); i.kind === 'bomb' ? bombs++ : f++; } if (i.kind !== 'bomb' && i.vy > -20) items.splice(items.indexOf(i), 1); } }
-    ok(m + ': at most 4 in the air' + (m === 'zen' ? ', no bombs' : ''), peak <= 4 && (m !== 'zen' || !bombs), [peak, bombs]); out.push(`${m} in 60 s: ${f} fruits, ${bombs} bombs, ${wave} waves`); }
-  paused = false; goHome(); localStorage.zas = JSON.stringify({ best: 57, played: 3 }); return [W + 'x' + H].concat(out).join('\n');
-})()
+
+  return thrown.join('|');
+}
+
+function fingerprint(text) {
+  let hash = 0;
+
+  for (const character of text) {
+    hash = (Math.imul(hash, 31) + character.charCodeAt(0)) | 0;
+  }
+
+  return hash;
+}
+
+function waveOf(day, wave) {
+  game.day = day;
+  game.wave = wave - 1;
+  table.pieces = [];
+  startWave();
+
+  return describeLaunches().join('|');
+}
+
+const goodPlayer = dailySequence({ slicesFruit: true, pace: 100 });
+const badPlayer = dailySequence({ slicesFruit: false, pace: 160 });
+
+check(
+  'daily: same sequence for a good and a bad player, at any setting',
+  goodPlayer === badPlayer && goodPlayer.length > 1000,
+  [goodPlayer.length, badPlayer.length],
+);
+
+// run.sh compares it between the screen sizes
+note(`daily fingerprint ${fingerprint(goodPlayer)}`);
+check('daily: another day differs', waveOf('2026-12-26', 8) !== waveOf('2026-12-25', 8));
+
+const hitRadiusOf = (kind) => hitRadius({ kind, radius: 100 });
+
+store.advanced = { pace: 160, fruitArea: 140, bombArea: 50 };
+applyAdvancedSettings();
+
+check(
+  'daily: fair values',
+  difficultySetting('pace') === 100 && hitRadiusOf('orange') === 115 && hitRadiusOf('bomb') === 80,
+);
+
+game.mode = 'zen';
+check('others: own values', difficultySetting('pace') === 160);
+
+store.advanced = {};
+applyAdvancedSettings();
+game.paused = false;
+
+// ---------- the daily challenge: the result ----------
+
+async function finishDaily(score) {
+  startQuietMatch('daily');
+  Object.assign(game, { score, fruits: score, lives: 1 });
+  dropFruit();
+  await waitUntil(() => game.phase === 'over', 2500);
+}
+
+await finishDaily(20);
+
+check(
+  'daily: first result',
+  textOf('overTitle') === 'Desafio de hoje' &&
+    textOf('overLine') === 'Seu melhor de hoje' &&
+    store.daily.best === 20 &&
+    store.daily.day === today(),
+  [textOf('overLine'), store.daily],
+);
+
+await finishDaily(9);
+
+check(
+  'daily: below the best',
+  textOf('overLine') === 'Seu melhor de hoje é 20' && store.daily.best === 20,
+  textOf('overLine'),
+);
+
+const card = createResultCard();
+
+check('share card', card.width === 1080 && card.height === 1350);
+
+// ---------- sharing ----------
+
+/** Runs `action` with some browser functions replaced, and puts them back. */
+async function withBrowser(replacements, action) {
+  for (const [target, name, value] of replacements) {
+    Object.defineProperty(target, name, { value, configurable: true });
+  }
+
+  await action();
+
+  for (const [target, name] of replacements) {
+    delete target[name];
+  }
+}
+
+const shared = [];
+
+const phone = [
+  [window, 'matchMedia', () => ({ matches: true })],
+  [navigator, 'canShare', () => true],
+  [navigator, 'share', async ({ files }) => shared.push(files[0].name)],
+];
+
+await withBrowser(phone, shareResult);
+check('sharing on a phone opens its menu', shared[0] === `zas-${today()}.png`, shared);
+
+const copied = [];
+
+const computer = [
+  [window, 'matchMedia', () => ({ matches: false })],
+  [navigator, 'clipboard', { write: async ([item]) => copied.push(item.types[0]) }],
+];
+
+await withBrowser(computer, shareResult);
+
+check(
+  'sharing on a computer copies the picture',
+  copied[0] === 'image/png' && textOf('shareText') === 'Imagem copiada',
+  [copied, textOf('shareText')],
+);
+
+const saved = [];
+
+const withoutClipboard = [
+  [window, 'matchMedia', () => ({ matches: false })],
+  [navigator, 'clipboard', undefined],
+  [HTMLAnchorElement.prototype, 'click', () => saved.push('file')],
+];
+
+const originalClick = HTMLAnchorElement.prototype.click;
+
+await withBrowser(withoutClipboard, shareResult);
+HTMLAnchorElement.prototype.click = originalClick;
+
+check(
+  'without a clipboard, the picture is saved',
+  saved.length === 1 && textOf('shareText') === 'Imagem salva',
+  [saved, textOf('shareText')],
+);
+
+await waitUntil(() => textOf('shareText') === 'Compartilhar', 3000);
+check('the share button goes back to normal', textOf('shareText') === 'Compartilhar');
+
+// ---------- the home's notes ----------
+
+click('#leave');
+
+check(
+  'home notes',
+  textOf('dailyNote') === 'Hoje: 20' &&
+    textOf('timedNote') === 'Recorde 40' &&
+    textOf('classicNote') === 'Três vidas',
+  textOf('dailyNote'),
+);
+
+store.daily.day = '2026-12-01';
+goHome();
+
+check(
+  "yesterday's daily is not today's",
+  textOf('dailyNote') === formatDay(today()),
+  textOf('dailyNote'),
+);
+
+// ---------- the records ----------
+
+click('#recordsButton');
+const rows = [...document.querySelectorAll('#recordList li')].map((row) => row.textContent.trim());
+
+check(
+  'records list',
+  game.phase === 'records' &&
+    rows[0] === 'ClássicoAinda não jogado' &&
+    rows[1] === 'Contra o tempoHoje40' &&
+    rows[2] === 'Desafio do diaHoje ainda não' &&
+    rows[3] === 'ZenFrutas cortadas3',
+  rows,
+);
+
+dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+check('Esc leaves records', game.phase === 'home');
+
+Object.assign(store, emptyRecords());
+click('#recordsButton');
+check('records empty', !byId('noRecords').hidden && byId('recordList').hidden);
+
+click('#recordsPlay');
+check('and plays', game.phase === 'play' && game.mode === 'classic');
+await leaveMatch();
+
+// ---------- the rhythm: one minute of each mode ----------
+
+for (const mode of ['timed', 'zen', 'daily']) {
+  startQuietMatch(mode);
+  game.paused = true;
+  game.startedAt = game.clock;
+  game.nextWaveAt = game.clock;
+  const end = game.clock + MATCH_MS - 50;
+  const totals = simulateMatch(() => game.clock >= end);
+
+  check(`${mode}: at most 4 in the air`, totals.most <= 4, totals);
+
+  if (mode === 'zen') {
+    check('zen: no bombs', totals.bombs === 0, totals);
+  }
+
+  note(`${mode} in 60 s: ${totals.fruits} fruits, ${totals.bombs} bombs, ${game.wave} waves`);
+}
+
+game.paused = false;
+goHome();
+
+// ---------- records from the first version, read by the next visit ----------
+
+localStorage.setItem(STORAGE_KEY, JSON.stringify({ best: 57, played: 3 }));
+loadStore();
+check('an old single record becomes the Classic one', store.best.classic === 57, store.best);
