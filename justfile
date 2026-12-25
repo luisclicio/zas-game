@@ -7,7 +7,7 @@ default:
 play port="8123":
     @echo "This computer: http://localhost:{{ port }}"
     @echo "Same network:  http://$(python3 tests/local_address.py):{{ port }}"
-    @python3 -m http.server {{ port }} --directory src
+    @python3 tests/serve.py src {{ port }} 0.0.0.0
 
 # Installs the tools that format and check the code (the game needs none).
 setup:

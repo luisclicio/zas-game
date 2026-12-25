@@ -1,7 +1,10 @@
-"""Serves a folder on this computer only, with no cache, so the browser never tests an old file.
-Run: python3 serve.py FOLDER PORT"""
+"""Serves a folder with no cache, so the browser never shows an old file.
+Only for this computer, unless another address is given; 0.0.0.0 opens it to the whole network.
+Run: python3 serve.py FOLDER PORT [ADDRESS]"""
 
 import http.server, sys
+
+address = sys.argv[3] if len(sys.argv) > 3 else '127.0.0.1'
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -16,4 +19,4 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-http.server.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[2])), Handler).serve_forever()
+http.server.ThreadingHTTPServer((address, int(sys.argv[2])), Handler).serve_forever()
