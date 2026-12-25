@@ -27,7 +27,7 @@ art = {
     k: dict(
         whole=pack(k, parts(k)),
         halves=[pack(k, half(k, 0)), pack(k, half(k, 1))],
-        juice=PAL[k]['flesh'],
+        juice=PAL[k].get('juice', PAL[k]['flesh']),
     )
     for k in FRUITS
 }

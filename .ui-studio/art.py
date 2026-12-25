@@ -156,7 +156,18 @@ def whole(kind):
         return [('skin', oval(), 'fill'), ('leaf', _leaf(0, -0.9, 0.6, -25), 'fill')]
 
     if kind == 'passionfruit':
-        return [('skin', oval(), 'fill'), ('leaf', _leaf(0, -0.9, 0.5, -150), 'fill')]
+        spots = P()
+
+        for x, y in ((0.45, 0.28), (0.12, 0.55), (0.62, -0.12), (-0.3, 0.42), (0.28, -0.02)):
+            spots = spots + oval(x, y, 0.045)
+
+        return [
+            ('stem', P().M(0, -0.9).C(0, -1.05, 0.04, -1.15, 0.12, -1.25), 'line'),
+            ('skin', oval(0, 0, 1.07, 0.96), 'fill'),
+            ('leaf', _leaf(0, -0.9, 0.5, -150), 'fill'),
+            ('mark', P().M(-0.68, -0.3).C(-0.56, -0.52, -0.42, -0.62, -0.22, -0.68), 'line'),
+            ('spot', spots, 'fill'),
+        ]
 
     if kind == 'lime':
         b = (
@@ -253,8 +264,9 @@ def half(kind, side=0):
     if kind == 'jaboticaba':
         return [
             ('skin', dome(), 'fill'),
-            ('flesh', dome(0.84), 'fill'),
-            ('seed', dome(0.36), 'fill'),
+            ('ring', dome(0.88), 'fill'),
+            ('flesh', dome(0.74), 'fill'),
+            ('seed', dome(0.34), 'fill'),
         ]
 
     if kind == 'cashew':

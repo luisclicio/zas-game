@@ -85,7 +85,12 @@ async (sceneName) => {
       await swipe({ x: 0.07, y: 0.77 }, { x: 0.93, y: 0.34 });
     }
 
-    await wait(70);
+    // moves the match itself, since the browser may stop animating a hidden window
+    const lastCutAt = table.halves.at(-1).cutAt;
+
+    while (game.clock - lastCutAt < 90) {
+      step(0.01, performance.now());
+    }
   }
 
   // ---------- the scenes ----------
@@ -175,6 +180,7 @@ async (sceneName) => {
   document.activeElement?.blur(); // no focus ring in the pictures
   await wait(30);
   game.paused = true;
+  draw(performance.now(), 0);
 
   return result;
 };

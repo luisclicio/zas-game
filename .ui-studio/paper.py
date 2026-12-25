@@ -13,11 +13,24 @@ PAL = {
     ),
     'orange': dict(skin='#E98A2B', leaf='#4F8A55', pith='#FBEBCB', flesh='#F3A13C', mark='#FBEBCB'),
     'passionfruit': dict(
-        skin='#A3527C', leaf='#4F8A55', pith='#F6E4DC', flesh='#EDB52F', seed='#3B2F2A'
+        skin='#F2C230',
+        stem='#7A8B45',
+        leaf='#4F8A55',
+        mark='#FBE59A',
+        spot='#DDA41C',
+        pith='#FBF3DA',
+        flesh='#EC9526',
+        seed='#3B2F2A',
     ),
     'lime': dict(skin='#8DB03F', mark='#B9D071', pith='#F3F6DC', flesh='#C5DB7C', rib='#F3F6DC'),
     'jaboticaba': dict(
-        skin='#7B4A94', mark='#B78ECB', star='#C9A6D8', flesh='#F7F0F5', seed='#8B6B4A'
+        skin='#4A2456',
+        mark='#C7A5D3',
+        star='#9A6FA9',
+        ring='#B65A92',
+        flesh='#F7F0F5',
+        seed='#CDB6C6',
+        juice='#B65A92',  # its white flesh would not show on the table
     ),
     'cashew': dict(skin='#E2553B', mark='#F29A7D', nut='#8B7355', flesh='#FBE3A4'),
     'bomb': dict(

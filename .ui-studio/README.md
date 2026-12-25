@@ -51,7 +51,8 @@ The menus follow these same patterns; they had no research of their own.
 - Plain HTML, CSS and JS, no UI library. The icons are our own, in `icons/`.
 - Modes: Classic, Against the clock, Zen and Daily challenge.
 - Direction: Paper. The cut opens a slit in the table's paper; it is the game's signature.
-- The bomb is the only piece with a white rim. The jaboticaba is purple with a star, so it never reads as a bomb.
+- The bomb is the only piece with a white rim. The jaboticaba is as dark as the ripe fruit, almost black, but smaller, purple and glossy, with a star: it never reads as a bomb.
+- The passion fruit is the yellow one, by far the most grown in Brazil: speckled skin, a thick white rind and orange pulp with dark seeds.
 - Classic: three lives, shown as oranges. A missed fruit or a sliced bomb costs one, always announced; the match ends with the last.
 
 ### Motion and gesture (agreed between Claude and Codex)
